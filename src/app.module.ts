@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 
 @Module({
+  // This module imports the LoggerModule with async configuration based on the environment
   imports: [LoggerModule.forRootAsync({
     imports: [ConfigModule],
     useFactory: (configService: ConfigService) => {
