@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common';
-import { CategoryModule } from './category/category.module';
-import { PrismaService } from './prisma/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { CloverModule } from './clover/clover.module';
 
 @Module({
   // This module imports the LoggerModule with async configuration based on the environment
   imports: [LoggerModule.forRootAsync({
-    imports: [ConfigModule],
+    imports: [ConfigModule.forRoot()],
     useFactory: (configService: ConfigService) => {
       const isProduction = configService.get('NODE_ENV') === 'production';
       return{
@@ -22,11 +21,7 @@ import { LoggerModule } from 'nestjs-pino';
     },
   };
 },
-inject: [ConfigService],
-  }),
-  ConfigModule.forRoot()
-  ,CategoryModule,],
-  controllers: [],
-  providers: [PrismaService],
+inject: [ConfigService]
+  }), CloverModule],
 })
 export class AppModule {}
