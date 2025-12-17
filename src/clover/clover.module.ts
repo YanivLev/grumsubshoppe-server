@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { CloverService } from './clover.service';
-import { CloverController } from './clover.controller';
 import { ConfigModule } from '@nestjs/config';
-import { CloverInventoryService } from './clover-inventory.service';
-import { CloverInventoryController } from './clover-inventory.controller';
+import { CloverInventoryService } from './inventory/clover-inventory.service';
+import { CloverInventoryController } from './inventory/clover-inventory.controller';
+import { CloverOrderService } from './orders/clover-order.service';
+import { CloverOrderController } from './orders/clover-order.controller';
+import { CloverMerchantService } from './merchant/clover-merchant.service';
+import { CloverMerchantController } from './merchant/clover-merchant.controller';
 
 @Module({
   imports: [
@@ -13,9 +15,9 @@ import { CloverInventoryController } from './clover-inventory.controller';
     // Imports ConfigModule to access the .env file variables (like token, ID)
     ConfigModule, 
   ],
-  controllers: [CloverController,CloverInventoryController],
-  providers: [CloverService, CloverInventoryService],
+  controllers: [CloverInventoryController, CloverOrderController, CloverMerchantController],
+  providers: [CloverInventoryService, CloverOrderService, CloverMerchantService],
   // Export the service so other parts of your app (e.g., your Cart module) can use it.
-  exports: [CloverService,CloverInventoryService],
+  exports: [CloverInventoryService, CloverOrderService, CloverMerchantService],
 })
 export class CloverModule {}

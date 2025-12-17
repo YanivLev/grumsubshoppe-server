@@ -19,7 +19,24 @@ export class CloverInventoryController {
         return this.cloverInventoryService.getItemById(id);
     }
 
-    
+    //Required DTO
+  @Post('/item')
+    async createItem(@Body() itemData: any) {
+      return this.cloverInventoryService.createItem(itemData);
+    }
+
+    //Update Item + Required DTO
+  @Post('item/:itemId')
+    async updateCloverItem(
+      @Param('itemId') itemId: string,
+      @Body() updateData: { priceType: string } // Expected body
+    ) {
+      const result = await this.cloverInventoryService.updateItem(itemId, updateData);
+      return {
+        message: `Successfully updated item ${itemId} priceType to ${updateData.priceType}.`,
+        item: result,
+      };
+    }
 
 
 }

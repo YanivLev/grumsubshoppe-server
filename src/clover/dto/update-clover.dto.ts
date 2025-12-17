@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateCloverDto } from './create-clover.dto';
+// import { PartialType } from '@nestjs/mapped-types';
+// import { CreateCloverDto } from './order-container.dto';
 
-export class UpdateCloverDto extends PartialType(CreateCloverDto) {}
+// export class UpdateCloverDto extends PartialType(CreateCloverDto) {}

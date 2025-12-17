@@ -55,6 +55,41 @@ export class CloverInventoryService {
     }
   }
 
+  //Create new Item + Required DTO
+  async createItem(itemData: any): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items`;
+    const itemPayload = {
+      name: itemData.name,
+      price: itemData.price,
+    };
+
+    try{
+      const response = await firstValueFrom(
+        this.httpService.post(url, itemPayload, {headers: this.getHeaders()})
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error creating item:', error.response?.data || error.message);
+      throw new HttpException('Failed to create item in Clover', 500);
+    }
+  } 
+    //Update Item + Required DTO
+  async updateItem(itemId: string, updateData: any): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${itemId}`;
+    const updatePayload = {
+      priceType : updateData.priceType,
+    }
+    try{
+      const response = await firstValueFrom(
+        this.httpService.post(url, updatePayload, {headers: this.getHeaders()})
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error updating item:', error.response?.data || error.message);
+      throw new HttpException('Failed to update item in Clover', 500);
+    }
+  }
+
   
-  
+
 }
