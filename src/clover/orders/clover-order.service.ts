@@ -2,6 +2,7 @@ import { Injectable, HttpException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
+import { CreateLineItemDto } from '../dto/line-item-container.dto';
 
 @Injectable()
 export class CloverOrderService {
@@ -92,7 +93,7 @@ export class CloverOrderService {
     }
   }
   
-  async addLineItemsToOrder(orderId: string, lineItems: any[]): Promise<any> {
+  async addLineItemsToOrder(orderId: string, lineItems: CreateLineItemDto[]): Promise<any> {
     // The base URL for adding a single line item
     const baseUrl = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}/line_items`;
     
@@ -101,7 +102,6 @@ export class CloverOrderService {
         // Create the payload for a single line item
         const singleLineItemPayload = {
             item: { id: item.itemId },
-            price: Number(item.price),
             unitQty: Number(item.quantity*1000)
             // NOTE: NO 'elements' wrapper needed for a single item POST
         };
@@ -129,13 +129,8 @@ export class CloverOrderService {
 
     const calculatedTotal = lineItems.reduce((sum, item) => {
         const price = parseInt(item.price) || 0;
-        
-        // 🛑 FIX: Look for unitQty (from Clover response) OR quantity (from DTO)
-        // Divide by 1000 because Clover scales unitQty by 1000
         const qty = item.unitQty ? (parseInt(item.unitQty) / 1000) : (parseInt(item.quantity) || 0);
-        
         const lineTotal = price * qty;
-        
         console.log(`Item Calculation -> Name: ${item.name}, Price: ${price}, Qty: ${qty}, Line Total: ${lineTotal}`);
         return sum + lineTotal;
     }, 0);

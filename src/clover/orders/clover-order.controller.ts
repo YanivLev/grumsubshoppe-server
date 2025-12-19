@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Param, Body, HttpException, HttpStatus} from '@nestjs/common';
 import { CloverOrderService } from './clover-order.service';
+import { CreateOrderDto } from '../dto/order-container.dto';
 
 @Controller('clover/orders')
 export class CloverOrderController {
@@ -55,7 +56,7 @@ export class CloverOrderController {
     // }
 
     @Post('order')
-  async createTwoStepOrder(@Body() orderData: any) {
+  async createTwoStepOrder(@Body() orderData: CreateOrderDto) {
     // Basic validation to ensure we have the necessary data
     if (!orderData.orderTypeId || !orderData.lineItems || orderData.lineItems.length === 0) {
       throw new HttpException(
