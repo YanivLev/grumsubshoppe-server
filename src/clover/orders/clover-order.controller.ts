@@ -16,6 +16,11 @@ export class CloverOrderController {
         return this.cloverOrderService.getLineItems();
     }
 
+    @Get('/:id')
+    async getOrderById(@Param('id') id: string) {
+        return this.cloverOrderService.getOrderById(id);
+    }
+
     //Create Order Type
     // @Post('custom-order-type')
     // async createOrderType(@Body() createOrderTypeDto: CreateOrderTypeDto) {
@@ -66,10 +71,13 @@ export class CloverOrderController {
       console.log(`Successfully created empty order container: ${orderId}`);
 
       // Step 2: Add line items to the new order ID
-      await this.cloverOrderService.addLineItemsToOrder(orderId, orderData.lineItems);
+      const lineItems = await this.cloverOrderService.addLineItemsToOrder(orderId, orderData.lineItems);
 
       console.log(`Successfully added line items to order: ${orderId}`);
 
+      await this.cloverOrderService.lockOrder(orderId, lineItems);
+
+      console.log(`Successfully locked order: ${orderId}`); 
       // Optional: You could add a final step here to lock the order if needed
 
       return {
@@ -86,6 +94,7 @@ export class CloverOrderController {
       );
     }
   }
+
 
 
 }

@@ -43,6 +43,20 @@ export class CloverOrderService {
     }
   }
 
+    //Get order by ID
+    async getOrderById(id: string){
+      const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${id}`;
+      try {
+        const response = await firstValueFrom(
+          this.httpService.get(url, { headers: this.getHeaders() })
+        );
+      return response.data;
+      } catch (error) {
+        console.error('Error fetching order by ID:', error.response?.data || error.message);
+        throw new HttpException('Failed to fetch order by ID', 500);
+      }
+    }
+
   //Get Line Items
   async getLineItems() {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/line_items`
@@ -61,8 +75,8 @@ export class CloverOrderService {
   async createOrderContainer(orderTypeId: string): Promise<string> {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders`;
     const orderPayload = {
-      state: 'locked',
-      testMode: false,
+      state: 'OPEN',
+      testMode: true,
       orderType: { id: orderTypeId },
     };
   
@@ -87,8 +101,8 @@ export class CloverOrderService {
         // Create the payload for a single line item
         const singleLineItemPayload = {
             item: { id: item.itemId },
-            price: item.price,
-            unitQty: item.quantity*1000
+            price: Number(item.price),
+            unitQty: Number(item.quantity*1000)
             // NOTE: NO 'elements' wrapper needed for a single item POST
         };
         
@@ -107,6 +121,45 @@ export class CloverOrderService {
         throw new HttpException('Failed to add line items to order. Check line item data.', 500);
     }
   }
+
+  async lockOrder(orderId: string, lineItems: any[]): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}`;
+    
+    console.log('--- STARTING LOCK ORDER PROCESS ---');
+
+    const calculatedTotal = lineItems.reduce((sum, item) => {
+        const price = parseInt(item.price) || 0;
+        
+        // 🛑 FIX: Look for unitQty (from Clover response) OR quantity (from DTO)
+        // Divide by 1000 because Clover scales unitQty by 1000
+        const qty = item.unitQty ? (parseInt(item.unitQty) / 1000) : (parseInt(item.quantity) || 0);
+        
+        const lineTotal = price * qty;
+        
+        console.log(`Item Calculation -> Name: ${item.name}, Price: ${price}, Qty: ${qty}, Line Total: ${lineTotal}`);
+        return sum + lineTotal;
+    }, 0);
+
+    console.log(`FINAL CALCULATED TOTAL (cents): ${calculatedTotal}`);
+
+    // Ensure we send a valid integer, not NaN or null
+    const finalTotal = Math.round(calculatedTotal);
+
+    const lockPayload = {
+      state: 'LOCKED',
+      total: finalTotal, 
+    };
+
+    try {
+      const response = await firstValueFrom(
+          this.httpService.post(url, lockPayload, { headers: this.getHeaders() })
+        );
+      return response.data;
+    } catch (error) {
+      console.error('Error locking order:', error.response?.data || error.message);
+      throw new HttpException('Failed to finalize order total.', 500);
+    }
+}
 
   //Create Custom Order Type
   async createCustomOrderType(label: string, systemTypeId: string): Promise<any> {
@@ -138,6 +191,7 @@ export class CloverOrderService {
     }
 
   }
+
 
 
 
