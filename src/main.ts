@@ -8,7 +8,11 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useLogger(app.get(Logger))
-  app.useGlobalPipes(new ValidationPipe({whitelist: true}));
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true, // Strip properties that do not have any decorators
+    forbidNonWhitelisted: true, // Reject requests with unknown properties
+    transform: true, // Automatically transform payloads to DTO instances
+  }));
   await app.listen(app.get(ConfigService).getOrThrow('PORT'));
 }
 bootstrap();
