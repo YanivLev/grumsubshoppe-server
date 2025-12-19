@@ -8,10 +8,6 @@ export class CreateLineItemDto {
     @IsNotEmpty()
     @IsNumber()
     @Min(0.1) // Ensures they aren't ordering 0 items
-    quantity: number; // e.g., 1 or 1.5
+    quantity: number; 
 
-    @IsNotEmpty()
-    @IsNumber()
-    @Min(0)
-    price: number; // Price in cents
 }
