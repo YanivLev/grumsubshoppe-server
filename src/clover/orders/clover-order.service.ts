@@ -3,6 +3,7 @@ import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 import { CreateLineItemDto } from '../dto/line-item-container.dto';
+import { CreateOrderDto } from '../dto/order-container.dto';
 
 @Injectable()
 export class CloverOrderService {
@@ -92,7 +93,8 @@ export class CloverOrderService {
       throw new HttpException('Failed to create empty order container.', 500);
     }
   }
-  
+
+
   async addLineItemsToOrder(orderId: string, lineItems: CreateLineItemDto[]): Promise<any> {
     // The base URL for adding a single line item
     const baseUrl = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}/line_items`;
@@ -113,9 +115,9 @@ export class CloverOrderService {
     });
 
     try {
-        // Wait for all line item additions to complete
-        const results = await Promise.all(lineItemPromises);
-        return results.map(res => res.data); // Return the data from all successful requests
+      // 🛑 If Item #2 fails, this line throws an error IMMEDIATELY.
+      const results = await Promise.all(lineItemPromises); 
+      return results.map(res => res.data);
     } catch (error) {
         console.error('Error adding line item (single POST failed):', error.response?.data || error.message);
         throw new HttpException('Failed to add line items to order. Check line item data.', 500);
@@ -134,6 +136,7 @@ export class CloverOrderService {
         console.log(`Item Calculation -> Name: ${item.name}, Price: ${price}, Qty: ${qty}, Line Total: ${lineTotal}`);
         return sum + lineTotal;
     }, 0);
+    
 
     console.log(`FINAL CALCULATED TOTAL (cents): ${calculatedTotal}`);
 
@@ -155,6 +158,35 @@ export class CloverOrderService {
       throw new HttpException('Failed to finalize order total.', 500);
     }
 }
+
+async createAtomicOrder(orderData: CreateOrderDto): Promise<any> {
+  const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/atomic_order/orders`;
+
+  // Map your DTO to Clover's expected Atomic structure
+  const payload = {
+    orderCart: {
+      orderType : { id: orderData.orderTypeId },
+      lineItems: orderData.lineItems.map(item => ({
+        item: { id: item.itemId },
+        unitQty: Math.floor(item.quantity * 1000)
+      }))
+    }
+  };
+
+  try {
+    const response = await firstValueFrom(
+      this.httpService.post(url, payload, { headers: this.getHeaders() })
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Atomic Order Failed:', error.response?.data || error.message);
+    throw new HttpException(
+      error.response?.data?.message || 'Failed to create atomic order',
+      HttpStatus.BAD_REQUEST
+    );
+  }
+}
+
 
   //Create Custom Order Type
   async createCustomOrderType(label: string, systemTypeId: string): Promise<any> {

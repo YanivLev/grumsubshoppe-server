@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, Body, HttpException, HttpStatus} from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, HttpException, HttpStatus, HttpCode} from '@nestjs/common';
 import { CloverOrderService } from './clover-order.service';
 import { CreateOrderDto } from '../dto/order-container.dto';
 
@@ -22,38 +22,6 @@ export class CloverOrderController {
         return this.cloverOrderService.getOrderById(id);
     }
 
-    //Create Order Type
-    // @Post('custom-order-type')
-    // async createOrderType(@Body() createOrderTypeDto: CreateOrderTypeDto) {
-    //     // Simple validation
-    //     if (!createOrderTypeDto.label || !createOrderTypeDto.systemTypeId) {
-    //         throw new HttpException(
-    //             'Missing required fields: label and systemTypeId (e.g., "PICK-UP-TYPE") must be provided.',
-    //             HttpStatus.BAD_REQUEST,
-    //         );
-    //     }
-
-    //     try {
-    //         const newOrderType = await this.cloverOrderService.createCustomOrderType(
-    //             createOrderTypeDto.label,
-    //             createOrderTypeDto.systemTypeId,
-    //         );
-
-    //         // Return the newly created order type, which includes the required 'id' (UUID)
-    //         return {
-    //             message: `Successfully created new custom Order Type: ${newOrderType.label}`,
-    //             orderTypeId: newOrderType.id, // <-- This is the UUID you need for final order creation!
-    //             details: newOrderType,
-    //         };
-
-    //     } catch (error) {
-    //         // Re-throw the HttpException from the service layer
-    //         throw new HttpException(
-    //             error.message || 'Failed to create custom order type.',
-    //             error.status || HttpStatus.INTERNAL_SERVER_ERROR,
-    //         );
-    //     }
-    // }
 
     @Post('order')
   async createTwoStepOrder(@Body() orderData: CreateOrderDto) {
@@ -94,6 +62,13 @@ export class CloverOrderController {
         error.status || HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
+  }
+
+  @Post('atomic')
+  @HttpCode(HttpStatus.CREATED)
+  async createOrder(@Body() orderData: CreateOrderDto) {
+    // The service now handles the entire payload, including modifiers for things like Extra Peppers
+    return await this.cloverOrderService.createAtomicOrder(orderData);
   }
 
 
