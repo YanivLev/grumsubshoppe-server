@@ -72,4 +72,48 @@ export class CloverMerchantService {
         }
     }
 
+    async getServicePlanInfo(): Promise<any> {
+        const url= `${this.apiUrl}/v3/merchants/${this.merchantId}?expand=modifierGroups`;
+        try {
+            const response = await firstValueFrom(
+                this.httpService.get(url, { headers: this.getHeaders() })
+            );
+            return response.data.servicePlan;  
+        }
+        catch (error) {
+            console.error('Error fetching service plan info:', error.response?.data || error.message);
+            throw new HttpException('Failed to fetch service plan info from Clover', 500);
+        }
+    }
+
+    //Create Custom Order Type
+  async createCustomOrderType(label: string, systemTypeId: string): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/order_types`;
+  
+    const orderTypePayload = {
+        label: label,
+        systemOrderType: {
+            id: systemTypeId 
+        },
+        // Set as non-default to avoid overwriting existing defaults
+        isDefault: false,
+        filterCategories: false, 
+        isHidden: false,
+        taxable: true,
+    };
+  
+    try {
+        const response = await firstValueFrom(
+            this.httpService.post(url, orderTypePayload, { headers: this.getHeaders() })
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error creating custom order type:', error.response?.data || error.message);
+        throw new HttpException(
+            'Failed to create custom order type. Ensure your API token has "Write" permissions for Merchant/Orders.', 
+            error.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+    }
+  }
+
 }

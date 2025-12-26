@@ -1,13 +1,20 @@
-import { IsString, IsNumber, IsNotEmpty, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsString, IsNumber, IsNotEmpty, Min, IsOptional, IsArray, ValidateNested } from 'class-validator';
+import { ModifierDTO } from './modifier-container.dto';
 
-export class CreateLineItemDto {
+export class LineItemDTO {
     @IsNotEmpty()
     @IsString()
-    itemId: string; // The Clover UUID for the item
+    itemId: string; 
 
     @IsNotEmpty()
     @IsNumber()
-    @Min(0.1) // Ensures they aren't ordering 0 items
-    quantity: number; 
+    @Min(1) 
+    unitQty: number; 
 
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => ModifierDTO) 
+    modifiers?: ModifierDTO[];
 }

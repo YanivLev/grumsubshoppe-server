@@ -29,7 +29,7 @@ export class CloverInventoryService {
 
   //Inventory fetch
   async getInventory() {
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items`;
+    const url = `https://apisandbox.dev.clover.com/v3/merchants/${this.merchantId}/items`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
@@ -52,6 +52,33 @@ export class CloverInventoryService {
     } catch (error) {
       console.error('Error fetching item by ID:', error.response?.data || error.message);
       throw new HttpException('Failed to fetch item by ID', 500);
+    }
+  }
+
+  //Fetch all modifiers
+  async getModifiers(){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/modifiers`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+      );
+      return response.data.elements;
+    } catch (error) {
+      console.error('Error fetching modifiers:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch modifiers from Clover', 500);
+    }
+  }
+
+  async getModifierGroups(){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/modifier_groups`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+      );
+      return response.data.elements;
+    } catch (error) {
+      console.error('Error fetching modifier groups:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch modifier groups from Clover', 500);
     }
   }
 
@@ -78,6 +105,7 @@ export class CloverInventoryService {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${itemId}`;
     const updatePayload = {
       priceType : updateData.priceType,
+      price : updateData.price
     }
     try{
       const response = await firstValueFrom(
@@ -89,6 +117,8 @@ export class CloverInventoryService {
       throw new HttpException('Failed to update item in Clover', 500);
     }
   }
+
+  
 
   
 

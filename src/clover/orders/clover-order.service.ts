@@ -2,8 +2,10 @@ import { Injectable, HttpException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import { CreateLineItemDto } from '../dto/line-item-container.dto';
-import { CreateOrderDto } from '../dto/order-container.dto';
+import { LineItemDTO } from '../dto/line-item-container.dto';
+import { ModifierDTO } from '../dto/modifier-container.dto';
+import { OrderDTO } from '../dto/order-container.dto';
+import { get } from 'axios';
 
 @Injectable()
 export class CloverOrderService {
@@ -94,8 +96,7 @@ export class CloverOrderService {
     }
   }
 
-
-  async addLineItemsToOrder(orderId: string, lineItems: CreateLineItemDto[]): Promise<any> {
+  async addLineItemsToOrder(orderId: string, lineItems: LineItemDTO[]): Promise<any> {
     // The base URL for adding a single line item
     const baseUrl = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}/line_items`;
     
@@ -104,7 +105,7 @@ export class CloverOrderService {
         // Create the payload for a single line item
         const singleLineItemPayload = {
             item: { id: item.itemId },
-            unitQty: Number(item.quantity*1000)
+            unitQty: Number(item.unitQty*1000)
             // NOTE: NO 'elements' wrapper needed for a single item POST
         };
         
@@ -135,12 +136,11 @@ export class CloverOrderService {
         const lineTotal = price * qty;
         console.log(`Item Calculation -> Name: ${item.name}, Price: ${price}, Qty: ${qty}, Line Total: ${lineTotal}`);
         return sum + lineTotal;
-    }, 0);
-    
+    }, 0);   
 
     console.log(`FINAL CALCULATED TOTAL (cents): ${calculatedTotal}`);
-
     // Ensure we send a valid integer, not NaN or null
+
     const finalTotal = Math.round(calculatedTotal);
 
     const lockPayload = {
@@ -159,65 +159,49 @@ export class CloverOrderService {
     }
 }
 
-async createAtomicOrder(orderData: CreateOrderDto): Promise<any> {
-  const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/atomic_order/orders`;
+async createAtomicOrder(orderData: OrderDTO): Promise<any> {
+  const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/atomic_order/orders?expand=lineItems.modifications`;
 
-  // Map your DTO to Clover's expected Atomic structure
-  const payload = {
-    orderCart: {
-      orderType : { id: orderData.orderTypeId },
-      lineItems: orderData.lineItems.map(item => ({
-        item: { id: item.itemId },
-        unitQty: Math.floor(item.quantity * 1000)
-      }))
-    }
-  };
-
+  console.log('DEBUG: Incoming OrderData:', JSON.stringify(orderData, null, 2));
   try {
+    const payload = {
+      orderCart: {
+        //Map line items from DTO to Clover Schema
+        lineItems: orderData.lineItems.map((item) => ({
+          item: { id: item.itemId },
+          unitQty: item.unitQty,
+          //Add Modifiers
+          modifications: (item.modifiers || []).map((mod) => ({
+            modifier: { id: mod.id },
+            name: mod.name,
+            amount: mod.amount
+          }))
+        })),
+        //Add discounts
+        discounts: orderData.discounts?.map((disc) => ({
+          discount: { id: disc.id },
+          name: disc.name,
+          amount: disc.amount
+        }))
+      }
+    };
+
+    console.log('DEBUG: Final Payload to Clover:', JSON.stringify(payload, null, 2));
+
     const response = await firstValueFrom(
       this.httpService.post(url, payload, { headers: this.getHeaders() })
     );
     return response.data;
+    
   } catch (error) {
-    console.error('Atomic Order Failed:', error.response?.data || error.message);
-    throw new HttpException(
-      error.response?.data?.message || 'Failed to create atomic order',
-      HttpStatus.BAD_REQUEST
-    );
+    // This will catch BOTH local JS errors and Clover API errors
+    const errorDetail = error.response?.data || error.message;
+    console.error('CRITICAL ERROR:', errorDetail);
+    throw new HttpException(errorDetail, 500);
   }
 }
 
-
-  //Create Custom Order Type
-  async createCustomOrderType(label: string, systemTypeId: string): Promise<any> {
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/order_types`;
   
-    const orderTypePayload = {
-        label: label,
-        systemOrderType: {
-            id: systemTypeId 
-        },
-        // Set as non-default to avoid overwriting existing defaults
-        isDefault: false,
-        filterCategories: false, 
-        isHidden: false,
-        taxable: true,
-    };
-  
-    try {
-        const response = await firstValueFrom(
-            this.httpService.post(url, orderTypePayload, { headers: this.getHeaders() })
-        );
-        return response.data;
-    } catch (error) {
-        console.error('Error creating custom order type:', error.response?.data || error.message);
-        throw new HttpException(
-            'Failed to create custom order type. Ensure your API token has "Write" permissions for Merchant/Orders.', 
-            error.status || HttpStatus.INTERNAL_SERVER_ERROR
-        );
-    }
-
-  }
 
 
 

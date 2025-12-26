@@ -1,15 +1,14 @@
-// src/clover/dto/create-order.dto.ts
-import { IsString, IsNotEmpty, IsArray, ValidateNested } from 'class-validator';
+import { IsArray, ValidateNested, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CreateLineItemDto } from './line-item-container.dto';
+import { LineItemDTO } from './line-item-container.dto';
 
-export class CreateOrderDto {
-    @IsNotEmpty()
-    @IsString()
-    orderTypeId: string; 
-
+export class OrderDTO {
     @IsArray()
     @ValidateNested({ each: true })
-    @Type(() => CreateLineItemDto)
-    lineItems: CreateLineItemDto[]; // The list of items
+    @Type(() => LineItemDTO) 
+    lineItems: LineItemDTO[];
+
+    @IsOptional()
+    @IsArray() 
+    discounts?: any[]; 
 }

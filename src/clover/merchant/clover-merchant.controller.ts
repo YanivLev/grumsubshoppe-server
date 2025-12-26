@@ -22,6 +22,16 @@ export class CloverMerchantController {
     return this.cloverMerchantService.getCustomOrderTypes();
   }
 
+  @Get('service-plan')
+  async getServicePlanInfo(){
+    return this.cloverMerchantService.getServicePlanInfo();
+  }
+
+  @Post('order-type')
+  async createCustomOrderType(@Body('label') label: string, @Body('systemTypeId') systemTypeId: string)  {
+      return this.cloverMerchantService.createCustomOrderType(label, systemTypeId);
+  }
+
   
 }
   

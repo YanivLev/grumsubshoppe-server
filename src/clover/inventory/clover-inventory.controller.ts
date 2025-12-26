@@ -13,11 +13,21 @@ export class CloverInventoryController {
     // Calling the business logic from the service
     return this.cloverInventoryService.getInventory(); 
   }
+  @Get('modifier-groups')
+  async getModifierGroups() {
+    return this.cloverInventoryService.getModifierGroups();
+  }
+
+  @Get('modifiers')
+  async getModifiers() {
+    return this.cloverInventoryService.getModifiers();
+  }
 
   @Get(':id')
     async getItemById(@Param('id') id: string) {
         return this.cloverInventoryService.getItemById(id);
     }
+
 
     //Required DTO
   @Post('item')
@@ -37,6 +47,4 @@ export class CloverInventoryController {
         item: result,
       };
     }
-
-
 }
