@@ -29,7 +29,7 @@ export class CloverInventoryService {
 
   //Inventory fetch
   async getInventory() {
-    const url = `https://apisandbox.dev.clover.com/v3/merchants/${this.merchantId}/items`;
+    const url = `https://apisandbox.dev.clover.com/v3/merchants/${this.merchantId}/items/?expand=categories`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
@@ -41,12 +41,26 @@ export class CloverInventoryService {
     }
   }
 
-  //Fetch item by ID
-  async getItemById(id: string){
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${id}`;
+  async getItemGroups(){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/item_groups?expand=items`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
+      );
+      return response.data.elements;
+    } catch (error) {
+      console.error('Error fetching item groups:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch item groups from Clover', 500);
+    }
+  }
+
+  //Fetch item by ID
+  async getItemById(id: string){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${id}/?expand=modifierGroups,options`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+
       );
       return response.data;
     } catch (error) {
@@ -54,6 +68,37 @@ export class CloverInventoryService {
       throw new HttpException('Failed to fetch item by ID', 500);
     }
   }
+
+  async getItemGroupById(id: string){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/item_groups/${id}?expand=items`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+
+      );
+      console.log(`${this.getItemGroupById.name} has been called`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching item group by ID:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch item group by ID', 500);
+    }
+  }
+
+  async getModifiersByModifierGroupId(id: string){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/modifier_groups/${id}?expand=modifiers`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, {headers: this.getHeaders() })
+
+      );
+      console.log(`${this.getItemGroupById.name} has been called`);
+      return response.data;
+    } catch(error) {
+      console.error('Error fetching modifiers by modifierGroupId', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch modifier by modifierGroupId', 500);
+    }
+  }
+
 
   //Fetch all modifiers
   async getModifiers(){
@@ -69,6 +114,7 @@ export class CloverInventoryService {
     }
   }
 
+  
   async getModifierGroups(){
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/modifier_groups`;
     try {
@@ -117,9 +163,4 @@ export class CloverInventoryService {
       throw new HttpException('Failed to update item in Clover', 500);
     }
   }
-
-  
-
-  
-
 }

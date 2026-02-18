@@ -23,6 +23,21 @@ export class CloverInventoryController {
     return this.cloverInventoryService.getModifiers();
   }
 
+  @Get('item-groups')
+  async getItemGroups() {
+    return this.cloverInventoryService.getItemGroups();
+  }
+
+  @Get('item-groups/:id')
+  async getItemGroupById(@Param('id') id: string) {
+    return this.cloverInventoryService.getItemGroupById(id);
+  }
+  
+  @Get('modifier-groups/:id')
+  async getModifiersByModifierGroup(@Param('id') id: string) {
+    return this.cloverInventoryService.getModifiersByModifierGroupId(id);
+  }
+
   @Get(':id')
     async getItemById(@Param('id') id: string) {
         return this.cloverInventoryService.getItemById(id);

@@ -4,7 +4,6 @@ import { CloverMerchantService } from './clover-merchant.service';
 @Controller('clover/merchant')
 export class CloverMerchantController {
   
-  // Dependency Injection: Gets an instance of CloverService
   constructor(private readonly cloverMerchantService: CloverMerchantService) {}
   
   @Get('tax-rates')

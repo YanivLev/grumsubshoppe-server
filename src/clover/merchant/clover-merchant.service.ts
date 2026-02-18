@@ -34,7 +34,6 @@ export class CloverMerchantService {
             const response = await firstValueFrom(
                 this.httpService.get(url, { headers: this.getHeaders() })
             );
-            // Returns an array of tax rate objects
             return response.data.elements; 
         } catch (error) {
             console.error('Error fetching tax rates:', error.response?.data || error.message);
@@ -56,9 +55,7 @@ export class CloverMerchantService {
         }
     }
 
-    //Fetch Custom Order Types
     async getCustomOrderTypes(): Promise<any> {
-        // Note the endpoint change: removing 'system_'
         const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/order_types`;
         try {
             const response = await firstValueFrom(
@@ -86,7 +83,6 @@ export class CloverMerchantService {
         }
     }
 
-    //Create Custom Order Type
   async createCustomOrderType(label: string, systemTypeId: string): Promise<any> {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/order_types`;
   
@@ -95,7 +91,6 @@ export class CloverMerchantService {
         systemOrderType: {
             id: systemTypeId 
         },
-        // Set as non-default to avoid overwriting existing defaults
         isDefault: false,
         filterCategories: false, 
         isHidden: false,

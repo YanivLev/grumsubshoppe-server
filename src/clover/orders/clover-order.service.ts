@@ -23,7 +23,6 @@ export class CloverOrderService {
     this.token = this.configService.get<string>('CLOVER_API_TOKEN');
   }
 
-  // Helper for headers
   private getHeaders() {
     return {
       Authorization: `Bearer ${this.token}`,
@@ -32,7 +31,6 @@ export class CloverOrderService {
     };
   }
 
-  //Fetch Orders
   async getOrders(){
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders`;
     try{
@@ -47,7 +45,6 @@ export class CloverOrderService {
     }
   }
 
-    //Get order by ID
     async getOrderById(id: string){
       const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${id}`;
       try {
@@ -61,7 +58,6 @@ export class CloverOrderService {
       }
     }
 
-  //Get Line Items
   async getLineItems() {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/line_items`
     try{
@@ -97,26 +93,20 @@ export class CloverOrderService {
   }
 
   async addLineItemsToOrder(orderId: string, lineItems: LineItemDTO[]): Promise<any> {
-    // The base URL for adding a single line item
     const baseUrl = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}/line_items`;
     
-    // An array to hold all promises (requests)
     const lineItemPromises = lineItems.map(item => {
-        // Create the payload for a single line item
         const singleLineItemPayload = {
             item: { id: item.itemId },
             unitQty: Number(item.unitQty*1000)
-            // NOTE: NO 'elements' wrapper needed for a single item POST
         };
         
-        // Send a POST request for EACH individual line item
         return firstValueFrom(
             this.httpService.post(baseUrl, singleLineItemPayload, { headers: this.getHeaders() })
         );
     });
 
     try {
-      // 🛑 If Item #2 fails, this line throws an error IMMEDIATELY.
       const results = await Promise.all(lineItemPromises); 
       return results.map(res => res.data);
     } catch (error) {
@@ -139,7 +129,6 @@ export class CloverOrderService {
     }, 0);   
 
     console.log(`FINAL CALCULATED TOTAL (cents): ${calculatedTotal}`);
-    // Ensure we send a valid integer, not NaN or null
 
     const finalTotal = Math.round(calculatedTotal);
 
@@ -166,18 +155,15 @@ async createAtomicOrder(orderData: OrderDTO): Promise<any> {
   try {
     const payload = {
       orderCart: {
-        //Map line items from DTO to Clover Schema
         lineItems: orderData.lineItems.map((item) => ({
           item: { id: item.itemId },
           unitQty: item.unitQty,
-          //Add Modifiers
           modifications: (item.modifiers || []).map((mod) => ({
             modifier: { id: mod.id },
             name: mod.name,
             amount: mod.amount
           }))
         })),
-        //Add discounts
         discounts: orderData.discounts?.map((disc) => ({
           discount: { id: disc.id },
           name: disc.name,
@@ -194,7 +180,6 @@ async createAtomicOrder(orderData: OrderDTO): Promise<any> {
     return response.data;
     
   } catch (error) {
-    // This will catch BOTH local JS errors and Clover API errors
     const errorDetail = error.response?.data || error.message;
     console.error('CRITICAL ERROR:', errorDetail);
     throw new HttpException(errorDetail, 500);

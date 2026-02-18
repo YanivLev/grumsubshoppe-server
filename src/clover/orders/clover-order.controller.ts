@@ -25,7 +25,6 @@ export class CloverOrderController {
   @Post('atomic')
   @HttpCode(HttpStatus.CREATED)
   async createOrder(@Body() orderData: OrderDTO) {
-    // The service now handles the entire payload, including modifiers for things like Extra Peppers
     return await this.cloverOrderService.createAtomicOrder(orderData);
   }
 
