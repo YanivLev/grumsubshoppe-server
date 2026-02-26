@@ -1,6 +1,9 @@
 import { Controller, Get, Post, Param, Body, HttpException, HttpStatus} from '@nestjs/common';
 import { CloverInventoryService } from './clover-inventory.service';
+import { UseInterceptors } from '@nestjs/common';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
+@UseInterceptors(CacheInterceptor)
 @Controller('clover/inventory')
 export class CloverInventoryController {
   

@@ -2,10 +2,16 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { CloverModule } from './clover/clover.module';
+import { CacheModule } from "@nestjs/cache-manager"
 
 @Module({
   // This module imports the LoggerModule with async configuration based on the environment
-  imports: [LoggerModule.forRootAsync({
+  imports: [
+    CacheModule.register({
+      isGlobal: true,
+      ttl: 60 * 60 * 1000, // 1 hour in milliseconds
+    }),
+    LoggerModule.forRootAsync({
     imports: [ConfigModule.forRoot()],
     useFactory: (configService: ConfigService) => {
       const isProduction = configService.get('NODE_ENV') === 'production';

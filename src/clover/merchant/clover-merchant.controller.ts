@@ -1,6 +1,9 @@
 import { Controller, Get, Post, Param, Body, HttpException, HttpStatus, GatewayTimeoutException} from '@nestjs/common';
 import { CloverMerchantService } from './clover-merchant.service';
+import { UseInterceptors } from '@nestjs/common';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
+@UseInterceptors(CacheInterceptor)
 @Controller('clover/merchant')
 export class CloverMerchantController {
   
