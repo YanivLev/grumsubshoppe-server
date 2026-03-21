@@ -22,7 +22,7 @@ export class CloverOrderController {
       return this.cloverOrderService.getOrderById(id);
   }
 
-  @Post('atomic')
+  @Post('order')
   @HttpCode(HttpStatus.CREATED)
   async createOrder(@Body() orderData: OrderDTO) {
     return await this.cloverOrderService.createAtomicOrder(orderData);
