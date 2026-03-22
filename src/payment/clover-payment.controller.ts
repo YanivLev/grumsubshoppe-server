@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Param, Body, HttpException, HttpStatus, HttpCode} from '@nestjs/common';
-import { CloverPaymentService } from  './payment.service'
+import { CloverPaymentService } from  './clover-payment.service'
 import { PayDto } from 'src/clover/dto/pay.dto';
 
 @Controller('clover/payment') 
