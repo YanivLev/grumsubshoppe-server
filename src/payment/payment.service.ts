@@ -7,7 +7,7 @@ import { config } from 'process';
 
 
 @Injectable()
-export class CloverPayService {
+export class CloverPaymentService {
 
     private merchantId;
     private apiUrl;
