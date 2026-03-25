@@ -17,4 +17,8 @@ export class LineItemDTO {
     @ValidateNested({ each: true })
     @Type(() => ModifierDTO) 
     modifiers?: ModifierDTO[];
+
+    @IsString()
+    @IsOptional()
+    note?: string;
 }

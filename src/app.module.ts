@@ -3,7 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { CloverModule } from './clover/clover.module';
 import { CacheModule } from "@nestjs/cache-manager"
-import { PayemntModule } from './payment/clover-payemnt.module';
 
 @Module({
   // This module imports the LoggerModule with async configuration based on the environment
@@ -29,6 +28,6 @@ import { PayemntModule } from './payment/clover-payemnt.module';
   };
 },
 inject: [ConfigService]
-  }), CloverModule, PayemntModule],
+  }), CloverModule],
 })
 export class AppModule {}

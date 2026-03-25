@@ -161,8 +161,10 @@ async createAtomicOrder(orderData: OrderDTO): Promise<any> {
           modifications: (item.modifiers || []).map((mod) => ({
             modifier: { id: mod.id },
             name: mod.name,
-            amount: mod.amount
-          }))
+            amount: mod.amount,
+            
+          })),
+          note: item.note
         })),
         discounts: orderData.discounts?.map((disc) => ({
           discount: { id: disc.id },
