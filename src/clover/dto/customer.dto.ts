@@ -1,6 +1,6 @@
-import { IsString, IsNotEmpty, IsNumber, IsEnum, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsBoolean } from 'class-validator';
 
-export class CreateInventoryItemDto {
+export class CustomerDto {
     @IsNotEmpty()
     @IsString()
     firstName: string;
@@ -19,5 +19,5 @@ export class CreateInventoryItemDto {
 
     @IsOptional()
     @IsBoolean()
-    marketinAllowed? : boolean;
+    marketingAllowed? : boolean;
 }
