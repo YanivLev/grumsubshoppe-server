@@ -1,0 +1,19 @@
+import { Controller, Get, Post, Param, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { CloverCustomerService } from './clover-customer.service';
+import { CustomerDto } from '../dto/customer.dto';
+
+@Controller('clover/customers')
+export class CloverCustomerController {
+  constructor(private readonly cloverCustomerService: CloverCustomerService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async createCustomer(@Body() data: CustomerDto) {
+    return this.cloverCustomerService.createCustomer(data);
+  }
+
+  @Get(':id')
+  async getCustomerById(@Param('id') id: string) {
+    return this.cloverCustomerService.getCustomerById(id);
+  }
+}
