@@ -12,6 +12,7 @@ export class CloverPaymentService {
     private merchantId;
     private apiUrl;
     private token;
+    private publicKey;
     private ecomUrl;
 
     constructor(
@@ -21,7 +22,8 @@ export class CloverPaymentService {
         this.merchantId = this.configService.get<string>('CLOVER_MERCHANT_ID');
         this.apiUrl = this.configService.get<string>('CLOVER_BASE_URL');
         this.token = this.configService.get<string>('CLOVER_API_TOKEN');
-        this.ecomUrl = this.configService.get<string>('CLOVER_ECOM_URL')
+        this.ecomUrl = this.configService.get<string>('CLOVER_ECOM_URL');
+        this.publicKey = this.configService.get<string>('CLOVER_ECOMM_PUBLIC_KEY');
     }
 
     private getHeaders() {
@@ -32,18 +34,17 @@ export class CloverPaymentService {
         };
     }
 
-    async getApiKey() : Promise<any> {
-        const url = `${this.apiUrl}/pakms/apikey`;
-        try{
-            const response = await firstValueFrom(
-                this.httpService.get(url, { headers: this.getHeaders() }),
-            );
-            return response.data;
-        } catch (error) {
-            console.error('Error fetching PAKMS api key:', error.message);
-            throw new HttpException('Failed to fetch Clover API key', 500);
-        }
-    }
+    private getEcomHeaders() {
+        return {
+          Authorization: `Bearer ${this.configService.get<string>('CLOVER_ECOMM_PRIVATE_KEY')}`,
+          'Content-Type': 'application/json',
+        };
+      }
+      
+
+    async getApiKey(): Promise<{ apiAccessKey: string }> {
+        return { apiAccessKey: this.publicKey ?? '' };
+      }
     
     async pay(payData: PayDto): Promise<any> {
         const url = `${this.ecomUrl}/v1/orders/${payData.orderId}/pay`;
@@ -54,13 +55,12 @@ export class CloverPaymentService {
         };
         try {
             const response = await firstValueFrom(
-                this.httpService.post(url, payload, { headers: this.getHeaders() })
+                this.httpService.post(url, payload, { headers: this.getEcomHeaders() })
             )
             return response.data;
         } catch (error) {
-            const errorDetail = error.response?.data || error.message;
-            console.error('Error processing payment:', errorDetail);
-            throw new HttpException(errorDetail, 500);
-        }
+            console.error('PAKMS error details:', error.response?.data, error.response?.status, error.config?.url);
+            throw new HttpException('Failed to fetch Clover API key', 500);
+          }
     }
-}
+  }

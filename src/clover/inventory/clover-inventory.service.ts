@@ -2,6 +2,7 @@ import { Inject, Injectable, HttpException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
+import { CreateInventoryItemDto } from '../dto/inventory-item.dto';
 
 @Injectable()
 export class CloverInventoryService {
