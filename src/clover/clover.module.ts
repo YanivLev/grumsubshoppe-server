@@ -9,6 +9,8 @@ import { CloverMerchantService } from './merchant/clover-merchant.service';
 import { CloverMerchantController } from './merchant/clover-merchant.controller';
 import { CloverPaymentService } from '../payment/clover-payment.service';
 import { CloverPaymentController } from '../payment/clover-payment.controller';
+import { CloverCustomerController } from './customer/clover-customer.controller';
+import { CloverCustomerService } from './customer/clover-customer.service';
 @Module({
   imports: [
     // Imports HttpModule for making API calls
@@ -16,9 +18,12 @@ import { CloverPaymentController } from '../payment/clover-payment.controller';
     // Imports ConfigModule to access the .env file variables (like token, ID)
     ConfigModule, 
   ],
-  controllers: [CloverInventoryController, CloverOrderController, CloverMerchantController, CloverPaymentController],
-  providers: [CloverInventoryService, CloverOrderService, CloverMerchantService, CloverPaymentService],
+  controllers: [CloverInventoryController, CloverOrderController, CloverMerchantController,
+      CloverPaymentController, CloverCustomerController],
+  providers: [CloverInventoryService, CloverOrderService,
+      CloverMerchantService, CloverPaymentService, CloverCustomerService],
   // Export the service so other parts of your app (e.g., your Cart module) can use it.
-  exports: [CloverInventoryService, CloverOrderService, CloverMerchantService, CloverPaymentService],
+  exports: [CloverInventoryService, CloverOrderService, CloverMerchantService,
+      CloverPaymentService, CloverCustomerService],
 })
 export class CloverModule {}
