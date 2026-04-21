@@ -35,7 +35,10 @@ export class CloverCustomerService {
       ...(data.marketingAllowed !== undefined && { marketingAllowed: data.marketingAllowed }),
       ...(data.email && { emailAddresses: [{ emailAddress: data.email }] }),
       ...(data.phoneNumber && { phoneNumbers: [{ phoneNumber: data.phoneNumber }] }),
+      ...(data.order && { orders: [{ order: { id: data.order } }] }),
     };
+
+    console.log('Customer payload:', JSON.stringify(payload, null, 2));
     try {
       const response = await firstValueFrom(
         this.httpService.post(url, payload, { headers: this.getHeaders() }),
@@ -59,4 +62,19 @@ export class CloverCustomerService {
       throw new HttpException('Failed to fetch customer', 500);
     }
   }
+
+
+  async getCustomers(): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/customers`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() }),
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching customers:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch customers', 500);
+    }
+  }
 }
+

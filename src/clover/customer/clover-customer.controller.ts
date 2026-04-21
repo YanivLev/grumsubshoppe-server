@@ -16,4 +16,9 @@ export class CloverCustomerController {
   async getCustomerById(@Param('id') id: string) {
     return this.cloverCustomerService.getCustomerById(id);
   }
+
+  @Get()
+  async getCustomers() {
+    return this.cloverCustomerService.getCustomers()
+  }
 }

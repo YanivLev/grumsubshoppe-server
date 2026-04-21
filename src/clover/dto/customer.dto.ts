@@ -1,4 +1,5 @@
-import { IsString, IsNotEmpty, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsArray } from 'class-validator';
+import { OrderDTO } from './order-container.dto';
 
 export class CustomerDto {
     @IsNotEmpty()
@@ -19,5 +20,9 @@ export class CustomerDto {
 
     @IsOptional()
     @IsBoolean()
-    marketingAllowed? : boolean;
+    marketingAllowed?: boolean;
+
+    @IsOptional()
+    @IsString()
+    order?: string;
 }
