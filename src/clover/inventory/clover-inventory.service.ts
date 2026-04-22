@@ -147,7 +147,7 @@ export class CloverInventoryService {
       throw new HttpException('Failed to create item in Clover', 500);
     }
   } 
-    //Update Item + Required DTO
+  
   async updateItem(itemId: string, updateData: any): Promise<any> {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${itemId}`;
     const updatePayload = {

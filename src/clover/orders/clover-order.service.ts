@@ -6,6 +6,7 @@ import { LineItemDTO } from '../dto/line-item-container.dto';
 import { ModifierDTO } from '../dto/modifier-container.dto';
 import { OrderDTO } from '../dto/order-container.dto';
 import { get } from 'axios';
+import { CustomerDto } from '../dto/customer.dto';
 
 @Injectable()
 export class CloverOrderService {
@@ -146,9 +147,9 @@ export class CloverOrderService {
       console.error('Error locking order:', error.response?.data || error.message);
       throw new HttpException('Failed to finalize order total.', 500);
     }
-}
+  }
 
-async createAtomicOrder(orderData: OrderDTO): Promise<any> {
+  async createAtomicOrder(orderData: OrderDTO): Promise<any> {
   const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/atomic_order/orders?expand=lineItems.modifications`;
 
   console.log('DEBUG: Incoming OrderData:', JSON.stringify(orderData, null, 2));
@@ -186,12 +187,37 @@ async createAtomicOrder(orderData: OrderDTO): Promise<any> {
     console.error('CRITICAL ERROR:', errorDetail);
     throw new HttpException(errorDetail, 500);
   }
-}
+  }
 
-  
+  async linkCustomerToOrder(orderId: string, customerId: string): Promise<any> {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}`;
+    const updatePayload = {
+      customers: [{ id: customerId }],
+    };
+    console.log('customerId received:', customerId);
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post(url, updatePayload, {headers: this.getHeaders()})
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error Linking Customer to Order:', error.response?.data || error.message);
+      throw new HttpException('Failed to Link Customer to Order in Clover', 500);
+      }
+  }
 
+  async deleteOrder(orderId: string) {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}`
 
-
-
+    try {
+      const response = await firstValueFrom(
+        this.httpService.delete(url, {headers: this.getHeaders()})
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error Deleting Order', error.response?.data || error.message);
+      throw new HttpException('Failed to Delete Order', 500);
+    }
+  }
 
 }

@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Param, Body, HttpException, HttpStatus, HttpCode} from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, HttpException, HttpStatus, HttpCode} from '@nestjs/common';
 import { CloverOrderService } from './clover-order.service';
 import { OrderDTO } from '../dto/order-container.dto';
+import { CustomerDto } from '../dto/customer.dto';
 
 @Controller('clover/orders')
 export class CloverOrderController {
@@ -28,5 +29,21 @@ export class CloverOrderController {
     return await this.cloverOrderService.createAtomicOrder(orderData);
   }
 
+  @Post(':orderId/customers')
+  async linkCustomerToOrder(@Param('orderId') orderId: string,
+    @Body('customerId') customerId: string) {
+      const result = await this.cloverOrderService.linkCustomerToOrder(orderId, customerId);
+      return {
+        message: `Successfully linked Customer to ${orderId}`,
+        order: result,
+      }
+  }
 
+  @Delete(':orderId')
+  async deleteOrder(@Param('orderId') orderId: string) {
+    const result = await this.cloverOrderService.deleteOrder(orderId);
+    return {
+      message: 'Successfully deleted order!'
+    }
+  }
 }

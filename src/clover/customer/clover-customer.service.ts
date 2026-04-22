@@ -76,5 +76,19 @@ export class CloverCustomerService {
       throw new HttpException('Failed to fetch customers', 500);
     }
   }
+
+  async deleteCustomer(customerId: string) {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/customers/${customerId}`
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.delete(url, {headers: this.getHeaders()})
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error Deleting Customer', error.response?.data || error.message);
+      throw new HttpException('Failed to Delete Customer', 500);
+    }
+  }
 }
 
