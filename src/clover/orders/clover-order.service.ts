@@ -156,6 +156,7 @@ export class CloverOrderService {
   try {
     const payload = {
       orderCart: {
+        note: orderData.note,
         lineItems: orderData.lineItems.map((item) => ({
           item: { id: item.itemId },
           unitQty: item.unitQty,

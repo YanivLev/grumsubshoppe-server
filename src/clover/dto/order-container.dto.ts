@@ -1,4 +1,4 @@
-import { IsArray, ValidateNested, IsOptional } from 'class-validator';
+import { IsArray, ValidateNested, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { LineItemDTO } from './line-item-container.dto';
 
@@ -11,4 +11,8 @@ export class OrderDTO {
     @IsOptional()
     @IsArray() 
     discounts?: any[]; 
+
+    @IsOptional()
+    @IsString()
+    note?: string;
 }
