@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { ConfigService } from '@nestjs/config';
 import { sendEmailDTO } from 'src/clover/dto/email.dto';
+
 @Injectable()
 export class EmailService {
     constructor(private readonly configService: ConfigService){}
@@ -27,10 +28,10 @@ export class EmailService {
             to: emailDto.recipent,
             subject: emailDto.subject,
             html: emailDto.html,
-            text: emailDto.text
+            text: emailDto.text,
         };
         try{
-            await transport.sendEmail()
+            await transport.sendMail(options)
         } catch (error) {
             console.log("Error sending email: ", error);
         }
