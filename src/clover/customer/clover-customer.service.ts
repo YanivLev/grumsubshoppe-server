@@ -46,20 +46,24 @@ export class CloverCustomerService {
       return response.data;
     } catch (error) {
       console.error('Error creating customer:', error.response?.data || error.message);
-      throw new HttpException('Failed to create customer', 500);
-    }
+      throw new HttpException(
+          error.response?.data?.message ?? 'Failed to create customer',
+          error.response?.status ?? 500
+      );
+  }
   }
 
   async getCustomerById(id: string): Promise<any> {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/customers/${id}`;
     try {
+      console.log('Fetching Customer By ID')
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() }),
       );
       return response.data;
     } catch (error) {
       console.error('Error fetching customer:', error.response?.data || error.message);
-      throw new HttpException('Failed to fetch customer', 500);
+      error.response?.status ?? 500;
     }
   }
 
@@ -73,7 +77,7 @@ export class CloverCustomerService {
       return response.data;
     } catch (error) {
       console.error('Error fetching customers:', error.response?.data || error.message);
-      throw new HttpException('Failed to fetch customers', 500);
+      error.response?.status ?? 500;
     }
   }
 
@@ -87,7 +91,7 @@ export class CloverCustomerService {
       return response.data;
     } catch (error) {
       console.error('Error Deleting Customer', error.response?.data || error.message);
-      throw new HttpException('Failed to Delete Customer', 500);
+      error.response?.status ?? 500;
     }
   }
 }

@@ -58,9 +58,12 @@ export class CloverPaymentService {
                 this.httpService.post(url, payload, { headers: this.getEcomHeaders() })
             )
             return response.data;
-        } catch (error) {
+          } catch (error) {
             console.error('PAKMS error details:', error.response?.data, error.response?.status, error.config?.url);
-            throw new HttpException('Failed to fetch Clover API key', 500);
-          }
+            throw new HttpException(
+                error.response?.data?.error?.message ?? 'Payment failed',
+                error.response?.status ?? 500
+            );
+        }
     }
   }

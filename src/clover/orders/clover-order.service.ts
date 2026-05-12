@@ -186,7 +186,7 @@ export class CloverOrderService {
   } catch (error) {
     const errorDetail = error.response?.data || error.message;
     console.error('CRITICAL ERROR:', errorDetail);
-    throw new HttpException(errorDetail, 500);
+    error.response?.data?.message
   }
   }
 
@@ -203,7 +203,7 @@ export class CloverOrderService {
       return response.data;
     } catch (error) {
       console.error('Error Linking Customer to Order:', error.response?.data || error.message);
-      throw new HttpException('Failed to Link Customer to Order in Clover', 500);
+      error.response?.data?.message
       }
   }
 

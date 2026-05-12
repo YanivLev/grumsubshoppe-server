@@ -25,7 +25,7 @@ export class EmailService {
 
         const options: nodemailer.SendMailOptions = {
             from: this.configService.get<string>('EMAIL_USER'),
-            to: emailDto.recipent,
+            to: emailDto.recipient,
             subject: emailDto.subject,
             html: emailDto.html,
             text: emailDto.text,
