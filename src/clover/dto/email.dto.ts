@@ -2,7 +2,7 @@ import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class sendEmailDTO{
     @IsEmail()
-    recipent: string[];
+    recipient: string;
 
     @IsString()
     subject: string;

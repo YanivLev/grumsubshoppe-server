@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsArray } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsEmail, IsArray } from 'class-validator';
 import { OrderDTO } from './order-container.dto';
 
 export class CustomerDto {
@@ -11,7 +11,7 @@ export class CustomerDto {
     lastName: string;
 
     @IsNotEmpty()
-    @IsString()
+    @IsEmail()
     email: string;
 
     @IsNotEmpty()
