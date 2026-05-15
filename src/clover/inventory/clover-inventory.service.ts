@@ -30,7 +30,7 @@ export class CloverInventoryService {
 
   //Inventory fetch
   async getInventory() {
-    const url = `https://apisandbox.dev.clover.com/v3/merchants/${this.merchantId}/items/?expand=categories`;
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items?expand=categories`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
@@ -147,6 +147,33 @@ export class CloverInventoryService {
       throw new HttpException('Failed to create item in Clover', 500);
     }
   } 
+
+  async getCategories() {
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories?expand=items`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+      );
+      return response.data.elements;
+    } catch (error) {
+      console.error('Error fetching categories:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch categories from Clover', 500);
+    }
+  }
+
+  async getItemsByCategory(id: string){
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories/${id}/items`;
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(url, { headers: this.getHeaders() })
+
+      );
+      return response.data.elements
+    } catch (error) {
+      console.error('Error fetching items by category ID:', error.response?.data || error.message);
+      throw new HttpException('Failed to fetch items by category ID', 500);
+    }
+  }
   
   async updateItem(itemId: string, updateData: any): Promise<any> {
     const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${itemId}`;

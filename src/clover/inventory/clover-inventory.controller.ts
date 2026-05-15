@@ -31,6 +31,16 @@ export class CloverInventoryController {
     return this.cloverInventoryService.getItemGroups();
   }
 
+  @Get('categories')
+  async getCategories() {
+    return this.cloverInventoryService.getCategories();
+  }
+
+  @Get('categories/:id')
+  async getItemsByCategory(@Param('id') id: string) {
+    return this.cloverInventoryService.getItemsByCategory(id);
+  }
+
   @Get('item-groups/:id')
   async getItemGroupById(@Param('id') id: string) {
     return this.cloverInventoryService.getItemGroupById(id);
