@@ -3,6 +3,7 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { ThermalPrinter, PrinterTypes } from 'node-thermal-printer';
+import { CloverOrderService } from 'src/clover/orders/clover-order.service';
 
 @Injectable()
 export class PrintingService {
@@ -15,6 +16,7 @@ export class PrintingService {
   constructor(
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
+    private readonly orderService: CloverOrderService,
   ) {
     this.merchantId = this.configService.get<string>('CLOVER_MERCHANT_ID');
     this.apiUrl = this.configService.get<string>('CLOVER_BASE_URL');
@@ -29,19 +31,6 @@ export class PrintingService {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     };
-  }
-
-  private async fetchOrder(orderId: string): Promise<any> {
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/orders/${orderId}?expand=lineItems.modifications`;
-    try {
-      const response = await firstValueFrom(
-        this.httpService.get(url, { headers: this.getHeaders() }),
-      );
-      return response.data;
-    } catch (error) {
-      console.error('PrintingService: failed to fetch order:', error.response?.data || error.message);
-      throw new HttpException('Failed to fetch order for printing', 500);
-    }
   }
 
   private createPrinter(): ThermalPrinter {
@@ -104,7 +93,7 @@ export class PrintingService {
       return;
     }
 
-    const order = await this.fetchOrder(orderId);
+    const order = await this.orderService.getOrderById(orderId);
     const printer = this.createPrinter();
 
     this.formatKitchenTicket(printer, order);
