@@ -30,7 +30,7 @@ export class CloverInventoryService {
 
   //Inventory fetch
   async getInventory() {
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items?expand=categories`;
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items?expand=categories,options`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
@@ -162,7 +162,7 @@ export class CloverInventoryService {
   }
 
   async getItemsByCategory(id: string){
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories/${id}/items`;
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories/${id}/items?expand=options`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })

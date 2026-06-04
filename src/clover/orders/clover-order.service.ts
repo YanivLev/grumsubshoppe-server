@@ -1,12 +1,9 @@
-import { Injectable, HttpException,HttpStatus } from '@nestjs/common';
+import { Injectable, HttpException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 import { LineItemDTO } from '../dto/line-item-container.dto';
-import { ModifierDTO } from '../dto/modifier-container.dto';
 import { OrderDTO } from '../dto/order-container.dto';
-import { get } from 'axios';
-import { CustomerDto } from '../dto/customer.dto';
 
 @Injectable()
 export class CloverOrderService {
@@ -186,7 +183,7 @@ export class CloverOrderService {
   } catch (error) {
     const errorDetail = error.response?.data || error.message;
     console.error('CRITICAL ERROR:', errorDetail);
-    error.response?.data?.message
+    throw new HttpException(errorDetail?.message || 'Failed to create order', error.response?.status || 500);
   }
   }
 
@@ -203,8 +200,8 @@ export class CloverOrderService {
       return response.data;
     } catch (error) {
       console.error('Error Linking Customer to Order:', error.response?.data || error.message);
-      error.response?.data?.message
-      }
+      throw new HttpException('Failed to link customer to order', error.response?.status || 500);
+    }
   }
 
   async deleteOrder(orderId: string) {

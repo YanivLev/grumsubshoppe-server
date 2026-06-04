@@ -11,6 +11,4 @@ export class EmailController {
         await this.emailService.sendEmail(emailDto);
         return {message: 'Email sent successfully'};
     }
-
-
 }
