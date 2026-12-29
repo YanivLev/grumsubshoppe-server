@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Param, Delete, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { CloverCustomerService } from './clover-customer.service';
-import { CustomerDto } from '../dto/customer.dto';
+import { CustomerDto } from '../../dto/customer.dto';
 
 @Controller('clover/customers')
 export class CloverCustomerController {

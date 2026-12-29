@@ -2,8 +2,8 @@ import { Injectable, HttpException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import { LineItemDTO } from '../dto/line-item-container.dto';
-import { OrderDTO } from '../dto/order-container.dto';
+import { LineItemDTO } from '../../dto/line-item-container.dto';
+import { OrderDTO } from '../../dto/order-container.dto';
 
 @Injectable()
 export class CloverOrderService {

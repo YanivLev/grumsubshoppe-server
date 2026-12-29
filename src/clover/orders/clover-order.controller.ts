@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Delete, Param, Body, HttpException, HttpStatus, HttpCode} from '@nestjs/common';
 import { CloverOrderService } from './clover-order.service';
-import { OrderDTO } from '../dto/order-container.dto';
-import { CustomerDto } from '../dto/customer.dto';
+import { OrderDTO } from '../../dto/order-container.dto';
+import { CustomerDto } from '../../dto/customer.dto';
 
 @Controller('clover/orders')
 export class CloverOrderController {

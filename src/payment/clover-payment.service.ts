@@ -2,7 +2,7 @@ import { Injectable, HttpException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import { PayDto } from 'src/clover/dto/pay.dto';
+import { PayDto } from 'src/dto/pay.dto';
 import { config } from 'process';
 
 

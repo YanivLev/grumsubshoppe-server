@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { ConfigService } from '@nestjs/config';
-import { sendEmailDTO } from 'src/clover/dto/email.dto';
+import { sendEmailDTO } from 'src/dto/email.dto';
 
 @Injectable()
 export class EmailService {

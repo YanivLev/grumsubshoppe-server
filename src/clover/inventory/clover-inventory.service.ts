@@ -2,7 +2,7 @@ import { Inject, Injectable, HttpException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import { CreateInventoryItemDto } from '../dto/inventory-item.dto';
+import { CreateInventoryItemDto } from '../../dto/inventory-item.dto';
 
 @Injectable()
 export class CloverInventoryService {
@@ -57,7 +57,7 @@ export class CloverInventoryService {
 
   //Fetch item by ID
   async getItemById(id: string){
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${id}/?expand=modifierGroups,options`;
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/items/${id}?expand=modifierGroups`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
@@ -162,12 +162,13 @@ export class CloverInventoryService {
   }
 
   async getItemsByCategory(id: string){
-    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories/${id}/items?expand=options`;
+    const url = `${this.apiUrl}/v3/merchants/${this.merchantId}/categories/${id}/items?expand=options,categories`;
     try {
       const response = await firstValueFrom(
         this.httpService.get(url, { headers: this.getHeaders() })
 
       );
+      console.log("Items", response.data.elements);
       return response.data.elements
     } catch (error) {
       console.error('Error fetching items by category ID:', error.response?.data || error.message);

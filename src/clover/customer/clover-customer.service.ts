@@ -2,7 +2,7 @@ import { Injectable, HttpException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import { CustomerDto } from '../dto/customer.dto';
+import { CustomerDto } from '../../dto/customer.dto';
 
 @Injectable()
 export class CloverCustomerService {
