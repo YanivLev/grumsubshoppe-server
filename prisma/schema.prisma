@@ -1,0 +1,26 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Item_Defaults {
+  item_id   String    @id @default(uuid())
+  modifier_id   String
+  updated_at    DateTime @default(now())
+}
+
+model Admin {
+  id    String    @id @default(uuid())
+  name    String
+  email   String    @unique
+  password_hash    String 
+  created_at    DateTime @default(now())
+}
