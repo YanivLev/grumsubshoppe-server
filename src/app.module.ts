@@ -4,6 +4,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { CloverModule } from './clover/clover.module';
 import { CacheModule } from "@nestjs/cache-manager"
 import { EmailModule } from './email/email.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   // This module imports the LoggerModule with async configuration based on the environment
@@ -29,6 +31,6 @@ import { EmailModule } from './email/email.module';
   };
 },
 inject: [ConfigService]
-  }), CloverModule, EmailModule],
+  }), CloverModule, EmailModule, PrismaModule, AuthModule],
 })
 export class AppModule {}
