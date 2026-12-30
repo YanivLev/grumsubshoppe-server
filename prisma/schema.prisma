@@ -11,16 +11,33 @@ datasource db {
   provider = "postgresql"
 }
 
-model Item_Defaults {
-  item_id   String    @id @default(uuid())
-  modifier_id   String
-  updated_at    DateTime @default(now())
+model Admin {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("admins")
 }
 
-model Admin {
-  id    String    @id @default(uuid())
-  name    String
-  email   String    @unique
-  password_hash    String 
-  created_at    DateTime @default(now())
+model Item {
+  id                String   @id // Clover item ID
+  description       String?
+  imageUrl          String?  @map("image_url")
+  defaultModifierId String?  @map("default_modifier_id") // Clover modifier ID
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("items")
+}
+
+model Modifier {
+  id        String   @id // Clover modifier ID
+  imageUrl  String?  @map("image_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("modifiers")
 }
