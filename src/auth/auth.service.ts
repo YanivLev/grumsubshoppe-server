@@ -30,13 +30,13 @@ export class AuthService {
         const admin = await this.prisma.admin.create({
             data: {
                 email: email,
-                password_hash: hashedPassword,
+                passwordHash: hashedPassword,
                 name: name,
             },
         });
         
         // Exclude hashed password from result
-        const { password_hash: _, ...result } = admin;
+        const { passwordHash: _, ...result } = admin;
         return result;
     }
 
@@ -64,11 +64,11 @@ export class AuthService {
         if (!admin)
             throw new UnauthorizedException('Invalid email or password');
 
-        const isPasswordValid = await bcrypt.compare(password, admin.password_hash);
+        const isPasswordValid = await bcrypt.compare(password, admin.passwordHash);
         if(!isPasswordValid) 
             throw new UnauthorizedException('Invalid email or password');
 
-        const { password_hash: _, ...result } = admin;
+        const { passwordHash: _, ...result } = admin;
         return result;
     }
 
