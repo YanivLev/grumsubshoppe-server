@@ -91,25 +91,18 @@ export class AuthService {
         });
     }
 
-    // ───────────── Clover login ─────────────
 
-    /** Runs the whole Clover login, in order. Returns our own session token. */
     async exchangeTokens(code: string, merchantId: string, employeeId: string): Promise<string> {
-        // 1. Right shop?
         if (merchantId !== this.cloverMerchantId)
             throw new UnauthorizedException('Invalid merchant');
 
-        // 2. Code → Clover access token
         const accessToken = await this.fetchAccessToken(code);
 
-        // 3. Who is it?
         const employee = await this.fetchEmployee(accessToken, merchantId, employeeId);
 
-        // 4. Allowed?
         if (!ALLOWED_ROLES.includes(employee.role))
             throw new UnauthorizedException('Not allowed');
 
-        // 5. Our own session token (Clover's tokens are discarded here)
         return this.jwtService.sign(
             { sub: employeeId, name: employee.name, role: employee.role },
             { expiresIn: '8h' },
@@ -146,4 +139,5 @@ export class AuthService {
             throw new UnauthorizedException('Clover login failed');
         }
     }
+
 }
