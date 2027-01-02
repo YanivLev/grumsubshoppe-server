@@ -3,15 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
-import * as bcrypt from 'bcrypt';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { RegisterDto } from '../../dto/register.dto';
-
-type JwtPayload = {
-    sub: string;
-    email: string;
-    type: 'access' | 'refresh';
-};
 
 type CloverEmployee = {
     id: string;
@@ -39,58 +31,6 @@ export class AuthService {
         this.cloverAppSecret = this.configService.getOrThrow<string>('CLOVER_APP_SECRET');
         this.cloverMerchantId = this.configService.getOrThrow<string>('CLOVER_MERCHANT_ID');
     }
-
-    async register(registerDto: RegisterDto) {
-        const { email, password, name } = registerDto;
-
-        const existingAdmin = await this.prisma.admin.findUnique({ where: { email } });
-        if (existingAdmin) throw new Error('Admin already exists');
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const admin = await this.prisma.admin.create({
-            data: { email, passwordHash: hashedPassword, name },
-        });
-
-        const { passwordHash: _, ...result } = admin;
-        return result;
-    }
-
-    async login(admin: { id: string; email: string }) {
-        const payload = { sub: admin.id, email: admin.email };
-
-        const accessToken = this.jwtService.sign({ ...payload, type: 'access' }, { expiresIn: '1h' });
-        const refreshToken = this.jwtService.sign({ ...payload, type: 'refresh' }, { expiresIn: '7d' });
-
-        return { accessToken, refreshToken };
-    }
-
-    async validateUser(email: string, password: string) {
-        const admin = await this.prisma.admin.findUnique({ where: { email } });
-        if (!admin) throw new UnauthorizedException('Invalid email or password');
-
-        const isPasswordValid = await bcrypt.compare(password, admin.passwordHash);
-        if (!isPasswordValid) throw new UnauthorizedException('Invalid email or password');
-
-        const { passwordHash: _, ...result } = admin;
-        return result;
-    }
-
-    async verifyToken(token: string): Promise<JwtPayload> {
-        try {
-            // No secret passed here: JwtModule already knows JWT_SECRET
-            return await this.jwtService.verifyAsync<JwtPayload>(token);
-        } catch {
-            throw new UnauthorizedException('Invalid token');
-        }
-    }
-
-    async findUserById(id: string) {
-        return this.prisma.admin.findUnique({
-            where: { id },
-            select: { id: true, email: true, name: true },
-        });
-    }
-
 
     async exchangeTokens(code: string, merchantId: string, employeeId: string): Promise<string> {
         if (merchantId !== this.cloverMerchantId)
